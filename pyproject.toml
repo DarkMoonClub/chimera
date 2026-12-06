@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chimera-handler"
+version = "1.0.0"
+description = "Multi-session reverse/bind shell handler for authorized pentesting, CTF and lab use."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "CapGuizera" }]
+keywords = ["pentest", "reverse-shell", "handler", "ctf", "oscp", "cpts", "security"]
+classifiers = [
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/DarkMoonClub/chimera"
+Source = "https://github.com/DarkMoonClub/chimera"
+
+[project.scripts]
+chimera = "chimera.cli:main"
+
+[tool.setuptools]
+packages = ["chimera"]
