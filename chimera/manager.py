@@ -12,7 +12,7 @@ from . import ui
 
 
 class SessionManager:
-    def __init__(self) -> None:
+    def __init__(self, options: "object | None" = None) -> None:
         self._lock = threading.Lock()
         self.sessions: dict[int, "object"] = {}   # id -> Session
         self.listeners: dict[int, "object"] = {}   # port -> Listener
@@ -20,14 +20,46 @@ class SessionManager:
         # When a raw interactive loop owns the terminal we hold back the
         # chatty connection notices so they do not scribble on the PTY.
         self.quiet = False
+        # Runtime options (set from the CLI); see Options in cli.py.
+        self.options = options
+        # Fires whenever a new session is registered (used for auto-attach).
+        self._new_event = threading.Event()
+        self._last_new: int | None = None
+
+    def wait_for_session(self, timeout: float | None = None) -> int | None:
+        """Block until a new session registers; return its id (or None)."""
+        if self._new_event.wait(timeout):
+            self._new_event.clear()
+            return self._last_new
+        return None
 
     # ------------------------------------------------------------------ #
     # sessions                                                           #
     # ------------------------------------------------------------------ #
+    def max_sessions(self) -> int:
+        opt = getattr(self.options, "max_sessions", 5)
+        return opt if opt is not None else 5
+
+    def host_count(self, ip: str) -> int:
+        with self._lock:
+            return sum(1 for s in self.sessions.values()
+                       if s.alive and s.peer[0] == ip)
+
+    def can_accept(self, ip: str) -> bool:
+        if getattr(self.options, "single_session", False):
+            if any(s.alive for s in self.all()):
+                return False
+        mx = self.max_sessions()
+        if mx == 0:
+            return False
+        return self.host_count(ip) < mx
+
     def register(self, sess) -> None:
         with self._lock:
             self.sessions[sess.id] = sess
             self.active_id = sess.id
+            self._last_new = sess.id
+        self._new_event.set()
 
     def on_session_death(self, sess) -> None:
         with self._lock:

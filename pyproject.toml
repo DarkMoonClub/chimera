@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "chimera-handler"
-version = "1.0.0"
+version = "1.1.0"
 description = "Multi-session reverse/bind shell handler for authorized pentesting, CTF and lab use."
 readme = "README.md"
 requires-python = ">=3.8"

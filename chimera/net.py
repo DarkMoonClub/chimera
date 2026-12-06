@@ -81,6 +81,13 @@ class Listener:
 
     def _onboard(self, conn: socket.socket, peer) -> None:
         quiet = getattr(self.manager, "quiet", False)
+        if not self.manager.can_accept(peer[0]):
+            ui.warn(f"rejecting {peer[0]}:{peer[1]} (session limit reached)")
+            try:
+                conn.close()
+            except OSError:
+                pass
+            return
         if not quiet:
             ui.good(f"connection from {peer[0]}:{peer[1]}")
         os_type, preamble = probe_os(conn)
@@ -91,9 +98,10 @@ class Listener:
         self.manager.register(sess)
         if self.auto_upgrade and os_type == "unix":
             sess.upgrade(verbose=not quiet)
+        sess.refresh_cwd()
         if not quiet:
-            ui.info(f"registered session {sess.id} ({os_type})  "
-                    f"use 'interact {sess.id}'")
+            ui.good(f"session {sess.id} ({os_type}, {sess.cwd or '?'}) ready "
+                    f"-> interact {sess.id}")
 
     def stop(self) -> None:
         self.running = False
@@ -121,4 +129,5 @@ def connect(host: str, port: int, manager, auto_upgrade: bool = True):
     manager.register(sess)
     if auto_upgrade and os_type == "unix":
         sess.upgrade(verbose=True)
+    sess.refresh_cwd()
     return sess
