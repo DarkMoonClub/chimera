@@ -145,23 +145,23 @@ Tab completion works on commands, module names and session ids.
 
 | category | module | what it does |
 |---|---|---|
-| Privilege Escalation | `upload_privesc_scripts` | Upload linpeas/lse/deepce/pspy (Unix) or winpeas/powerup/privesccheck/fullpowers/enablealltokenprivs (Windows) |
-| | `peass_ng` | Run the latest PEASS-ng in the background |
-| | `lse` | Run linux-smart-enumeration in the background |
-| | `linuxexploitsuggester` | Run linux-exploit-suggester in the background |
-| | `traitor` | Upload Traitor |
-| | `upload_local_exploits` | Upload DirtyPipe and PwnKit |
-| | `upload_potato` | Upload GodPotato, SigmaPotato, PrintSpoofer |
-| Credential Dumping | `upload_credump_scripts` | Upload Mimikatz, LaZagne, Snaffler, SharpWeb |
-| Active Directory | `upload_ad_scripts` | Upload PowerView, SharpHound, GhostPack (Rubeus/Certify/Seatbelt), adPEAS |
-| Pivoting | `ligolo` | Upload the Ligolo-ng agent |
-| | `chisel` | Upload Chisel |
-| | `ngrok` | Set up a TCP tunnel through ngrok |
-| Forensics | `uac` | Collect forensic artifacts with UAC in the background |
-| | `linux_procmemdump <pid>` | Dump process memory in the background (needs root) |
-| Persistence | `panix` | Upload PANIX |
-| Misc | `meterpreter [lport]` | Generate + upload a Meterpreter payload |
-| | `cleanup` | Remove the files you uploaded to the target |
+| Local Enumeration | `enum_kit` | Stage enum scripts for this OS (linpeas/lse/deepce/pspy on Unix; winpeas/powerup/privesccheck/fullpowers/enablealltokenprivs on Windows) |
+| | `peass` | Fire PEASS-ng detached and pull the report back |
+| | `smart_enum` | Fire linux-smart-enumeration detached |
+| | `suggester` | Fire linux-exploit-suggester detached |
+| Escalation | `kernel_exploits` | Stage DirtyPipe and PwnKit sources |
+| | `potatoes` | Stage GodPotato, SigmaPotato, PrintSpoofer |
+| | `autopwn` | Stage Traitor for one-shot local privesc |
+| Loot | `cred_kit` | Stage Mimikatz, LaZagne, Snaffler, SharpWeb |
+| Domain | `ad_kit` | Stage PowerView, SharpHound, GhostPack (Rubeus/Certify/Seatbelt), adPEAS |
+| Tunneling | `ligolo` | Stage the Ligolo-ng agent |
+| | `chisel` | Stage the Chisel client |
+| | `quicktunnel` | Open a TCP tunnel with ngrok |
+| Foothold | `implant` | Stage the PANIX persistence toolkit |
+| Collection | `artifacts` | Collect host artifacts with UAC detached |
+| | `memgrab <pid>` | Dump a process's memory detached (root needed) |
+| Extras | `msf_stage [lport]` | Build + stage a Meterpreter payload |
+| | `sweep` | Wipe every file Chimera dropped on the target |
 
 Downloaded tools are cached under `~/.chimera/tools`; the pinned release
 versions live at the top of `chimera/modules.py` — bump them when they go

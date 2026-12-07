@@ -351,46 +351,59 @@ def _m_cleanup(sess, console, args):
 
 
 REGISTRY: list[Module] = [
-    Module("Privilege Escalation", "upload_privesc_scripts",
-           "Upload linpeas/lse/deepce/pspy (Unix) or winpeas/powerup/"
-           "privesccheck/fullpowers/enablealltokenprivs (Windows)",
-           "any", _m_privesc_scripts),
-    Module("Privilege Escalation", "peass_ng",
-           "Run the latest PEASS-ng (lin/winPEAS) in the background",
+    # -- enumerate / escalate --
+    Module("Local Enumeration", "enum_kit",
+           "Stage the enum scripts for this OS: linpeas/lse/deepce/pspy on "
+           "Unix, winpeas/powerup/privesccheck/fullpowers/"
+           "enablealltokenprivs on Windows", "any", _m_privesc_scripts),
+    Module("Local Enumeration", "peass",
+           "Fire PEASS-ng detached and pull the report back when it ends",
            "any", _m_peass),
-    Module("Privilege Escalation", "lse",
-           "Run linux-smart-enumeration in the background", "unix", _m_lse),
-    Module("Privilege Escalation", "linuxexploitsuggester",
-           "Run linux-exploit-suggester in the background", "unix", _m_les),
-    Module("Privilege Escalation", "traitor", "Upload Traitor", "unix",
+    Module("Local Enumeration", "smart_enum",
+           "Fire linux-smart-enumeration detached", "unix", _m_lse),
+    Module("Local Enumeration", "suggester",
+           "Fire linux-exploit-suggester detached", "unix", _m_les),
+    # -- exploit --
+    Module("Escalation", "kernel_exploits",
+           "Stage DirtyPipe and PwnKit sources to build on target", "unix",
+           _m_local_exploits),
+    Module("Escalation", "potatoes",
+           "Stage the potato family (GodPotato, SigmaPotato, PrintSpoofer)",
+           "windows", _m_potato),
+    Module("Escalation", "autopwn",
+           "Stage Traitor for one-shot local privesc attempts", "unix",
            _m_traitor),
-    Module("Privilege Escalation", "upload_local_exploits",
-           "Upload DirtyPipe and PwnKit sources", "unix", _m_local_exploits),
-    Module("Privilege Escalation", "upload_potato",
-           "Upload GodPotato, SigmaPotato, PrintSpoofer", "windows",
-           _m_potato),
-    Module("Credential Dumping", "upload_credump_scripts",
-           "Upload Mimikatz, LaZagne, Snaffler, SharpWeb", "windows",
-           _m_credump),
-    Module("Active Directory", "upload_ad_scripts",
-           "Upload PowerView, SharpHound, GhostPack (Rubeus/Certify/Seatbelt),"
-           " adPEAS", "windows", _m_ad),
-    Module("Pivoting", "ligolo", "Upload the Ligolo-ng agent", "any",
+    # -- loot --
+    Module("Loot", "cred_kit",
+           "Stage credential tooling (Mimikatz, LaZagne, Snaffler, SharpWeb)",
+           "windows", _m_credump),
+    # -- domain --
+    Module("Domain", "ad_kit",
+           "Stage AD tooling (PowerView, SharpHound, GhostPack "
+           "Rubeus/Certify/Seatbelt, adPEAS)", "windows", _m_ad),
+    # -- tunnel out --
+    Module("Tunneling", "ligolo", "Stage the Ligolo-ng agent", "any",
            _m_ligolo),
-    Module("Pivoting", "chisel", "Upload Chisel", "any", _m_chisel),
-    Module("Pivoting", "ngrok", "Set up a TCP tunnel through ngrok", "any",
+    Module("Tunneling", "chisel", "Stage the Chisel client", "any",
+           _m_chisel),
+    Module("Tunneling", "quicktunnel", "Open a TCP tunnel with ngrok", "any",
            _m_ngrok, args="<port>"),
-    Module("Forensics", "uac",
-           "Collect forensic artifacts with UAC in the background", "unix",
-           _m_uac),
-    Module("Forensics", "linux_procmemdump",
-           "Dump process memory in the background (needs root)", "unix",
+    # -- stay --
+    Module("Foothold", "implant", "Stage PANIX persistence toolkit", "unix",
+           _m_panix),
+    # -- collect --
+    Module("Collection", "artifacts",
+           "Collect host artifacts with UAC detached", "unix", _m_uac),
+    Module("Collection", "memgrab",
+           "Dump a process's memory detached (root needed)", "unix",
            _m_procmemdump, args="<pid>"),
-    Module("Persistence", "panix", "Upload PANIX", "unix", _m_panix),
-    Module("Misc", "meterpreter", "Generate + upload a Meterpreter payload",
-           "any", _m_meterpreter, args="[lport]"),
-    Module("Misc", "cleanup", "Remove the files you uploaded to the target",
-           "any", _m_cleanup),
+    # -- extras --
+    Module("Extras", "msf_stage",
+           "Build a Meterpreter payload with msfvenom and stage it", "any",
+           _m_meterpreter, args="[lport]"),
+    Module("Extras", "sweep",
+           "Wipe every file Chimera dropped on this target", "any",
+           _m_cleanup),
 ]
 
 BY_NAME: dict[str, Module] = {m.name: m for m in REGISTRY}
